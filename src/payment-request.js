@@ -1,4 +1,4 @@
-import { readXMemory, xMemoryPrompt } from './external-memory.js?v=1.2';
+import { readXMemory, xMemoryPrompt } from './external-memory.js?v=1.2.53';
 import { formatMoney } from './currency.js?v=1.2';
 const paymentText=(s,n=80)=>typeof s==='string'?s.trim().slice(0,n):'';
 // The AI's answer is a strict boolean: true accepts the request, false is a

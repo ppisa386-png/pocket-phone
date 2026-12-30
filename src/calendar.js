@@ -1,6 +1,6 @@
-import { TASK_SCHEMAS } from './task-contracts.js?v=1.2.103';
-import { readStoryClock, dayDate } from './story-clock.js?v=1.2.103';
-import { calendarSet, parseCalendarResponse, validateCalendarDatabase, validateCalendarEvent, calendarCurrentCity } from './calendar-core.js?v=1.2.103';
+import { TASK_SCHEMAS } from './task-contracts.js?v=1.2.104';
+import { readStoryClock, dayDate } from './story-clock.js?v=1.2.104';
+import { calendarSet, parseCalendarResponse, validateCalendarDatabase, validateCalendarEvent, calendarCurrentCity } from './calendar-core.js?v=1.2.104';
 
 export function createCalendar({ memory, phone, getContext }) {
     return {

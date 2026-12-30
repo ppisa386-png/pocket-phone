@@ -1,3 +1,24 @@
+// Resolve SillyTavern host modules across single-user, multi-user nested
+// extension directories, subpath reverse proxies, and local test fixtures.
+export function resolveHostModuleUrls(baseUrl, relativePath) {
+    const clean = String(relativePath || '').replace(/^\/+/, '');
+    const candidates = [];
+    try {
+        const base = new URL(baseUrl);
+        const marker = '/scripts/extensions/';
+        const idx = base.pathname.indexOf(marker);
+        if (idx >= 0) {
+            const rootPrefix = base.pathname.slice(0, idx + 1);
+            candidates.push(new URL(rootPrefix + clean, base.origin).href);
+        }
+        const fallback = new URL('../../../../' + clean, base).href;
+        if (!candidates.includes(fallback)) candidates.push(fallback);
+    } catch {
+        // Ignore malformed base URLs; callers treat missing host modules as optional.
+    }
+    return candidates;
+}
+
 // Read live exports, not a copied boolean or a theme's button appearance.
 export function createGenerationReader(host, getContext, fallback) {
     const read = () => {

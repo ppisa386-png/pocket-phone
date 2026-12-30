@@ -3,19 +3,19 @@ import { narratedXSentDms } from './x-narrative-dm.js?v=1.2.46';
 import {businessPrompt,importBusiness} from './x-business.js?v=1.2.103';
 import {availableChannels,outreachPrompt,socialContact} from './outreach.js?v=1.2.103';
 import {wechatMomentsStoryPrompt} from './wechat-moments.js?v=1.2.103';
-import {normalizeSettings,MODULE_KEY,PROMPTS} from './config.js?v=1.2.103';
+import {normalizeSettings,MODULE_KEY,PROMPTS} from './config.js?v=1.2.104';
 import { recentContactActivity,recentPerConversation } from './proactive-pacing.js?v=1.2.103';
-import { COMMUNICATION_LANGUAGE_RULE } from './communication-language.js?v=1.2';
+import { COMMUNICATION_LANGUAGE_RULE } from './communication-language.js?v=1.2.88';
 import { smsReplyClassification } from './sms-context.js?v=1.2.103';
 import { COMM_PLATFORMS, commKey, commEntries, commCanNotify, commHasPhoneRead, commNotificationChange, commRecordExists, commRecordPatch, commShownChange } from './comm-context.js?v=1.2.103';
-import { exactStoryTime } from './story-clock.js?v=1.2.103';
-import { createNarrativePrompt } from './narrative-prompt.js?v=1.2.58';
+import { exactStoryTime } from './story-clock.js?v=1.2.104';
+import { createNarrativePrompt } from './narrative-prompt.js?v=1.2.104';
 import { JOURNAL_KEY, messageSignatures, revisionsFor, reconcileJournal, replayJournal, appendChange, isMemoryHidden } from './journal.js?v=1.2.58';
 import { CHINESE_NAME_RULE, localizedPerson, sameNamedPerson } from './names.js?v=1.2';
 import { effectiveReply, narrativeReplyCount } from './contact-policy.js?v=1.2.58';
 import { isBlocked } from './contact-events.js?v=1.2';
 import { financialEvidenceMatches } from './assets-policy.js?v=1.2';
-import { sceneBackground } from './weather.js?v=1.2.103';
+import { sceneBackground } from './weather.js?v=1.2.104';
 export const STORY_PHONE_KEY='durian_phone_story_events';
 const norm=s=>String(s??'').normalize('NFKC').trim().toLowerCase();
 const set=(collection,key,value)=>({collection,key,value});
@@ -408,8 +408,8 @@ export function createStoryPhoneBridge({getContext,getSettings,onError=()=>{}}){
     const listen=(name,fn)=>{if(types[name]&&bus?.on){bus.on(types[name],fn);hooks.push([types[name],fn]);}};
     async function prepare(type='normal',_options,dryRun){
         if(dryRun)return;clear();if(disposed||['quiet','impersonate'].includes(type))return;
-        const c=getContext(),metadata=c.chatMetadata;if(!metadata||!c.chat?.length||!c.setExtensionPrompt)return;
-        const chat=['swipe','regenerate','continue'].includes(type)&&!c.chat.at(-1).is_user?c.chat.slice(0,-1):c.chat;
+        const c=getContext(),metadata=c?.chatMetadata;if(!metadata||!c.chat?.length||!c.setExtensionPrompt)return;
+        const chat=['swipe','regenerate','continue'].includes(type)&&!c.chat.at(-1)?.is_user?c.chat.slice(0,-1):c.chat;
         const signatures=messageSignatures(chat),token=generation,appState=JSON.stringify(getSettings().apps);
         const current=()=>!disposed&&token===generation&&JSON.stringify(getSettings().apps)===appState&&getContext().chatMetadata===metadata&&JSON.stringify(messageSignatures(getContext().chat||[]).slice(0,signatures.length))===JSON.stringify(signatures);
         try{
@@ -420,8 +420,8 @@ export function createStoryPhoneBridge({getContext,getSettings,onError=()=>{}}){
     }
     if(first?.setExtensionPrompt&&bus?.on){
         if(types.GENERATION_AFTER_COMMANDS){listen('GENERATION_STARTED',(type,o,dry)=>{if(!dry)clear();});listen('GENERATION_AFTER_COMMANDS',prepare);}else listen('GENERATION_STARTED',prepare);
-        for(const n of ['GENERATION_ENDED','GENERATION_STOPPED','CHAT_CHANGED','MESSAGE_EDITED','MESSAGE_DELETED','MESSAGE_SWIPED','GROUP_WRAPPER_FINISHED'])listen(n,clear);
+        for(const n of ['GENERATION_ENDED','GENERATION_STOPPED','CHAT_CHANGED','CHAT_LOADED','MESSAGE_EDITED','MESSAGE_UPDATED','MESSAGE_DELETED','MESSAGE_SWIPED','GROUP_MEMBER_DRAFTED','GROUP_WRAPPER_FINISHED'])listen(n,clear);
     }
-    return {prepare,destroy(){clear();disposed=true;output.destroy();for(const[n,fn]of hooks)bus.removeListener?.(n,fn);}};
+    return {prepare,destroy(){clear();disposed=true;output.destroy();for(const[n,fn]of hooks){if(typeof bus?.removeListener==='function')bus.removeListener(n,fn);else bus?.off?.(n,fn);}hooks.length=0;}};
 }
 

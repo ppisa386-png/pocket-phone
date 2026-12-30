@@ -1,4 +1,4 @@
-import { TASK_SCHEMAS, modelProtocolError } from './task-contracts.js?v=1.2.103';
+import { TASK_SCHEMAS, modelProtocolError } from './task-contracts.js?v=1.2.104';
 import { hasResidence, residenceContract, expenseFloorSummaries, assessmentResidence } from './assets-residence.js?v=1.2.103';
 import { walletCurrency, majorAmount, unitScale, personaStamp } from './currency.js?v=1.2';
 import { changeWalletCurrency } from './assets-currency.js?v=1.2.103';
@@ -6,11 +6,11 @@ import { needsOwnershipRecovery, ownershipRecoveryProse, OWNERSHIP_RECOVERY_RULE
 import { ASSET_ITEM_RULES, ASSET_CATEGORY_RULES } from './assets-policy.js?v=1.2';
 import { validateRights, rightsHistory, expiryChanges, businessPeriods, validateBusinessPeriod } from './assets-rights.js?v=1.2.103';
 import { parseAppObject } from './model-json.js?v=1.2.79';
-import { dateDay, dayDate, readStoryClock } from './story-clock.js?v=1.2.103';
-import { latestMemory } from './external-memory.js?v=1.2';
+import { dateDay, dayDate, readStoryClock } from './story-clock.js?v=1.2.104';
+import { latestMemory } from './external-memory.js?v=1.2.53';
 import { assetRows, assetSet, assetText, moneyMinor, cashRecord, cashBalance, salaryPayments } from './assets-core.js?v=1.2.103';
 import { ASSET_CATEGORIES, validateFinancialEvent, applyFinancialEvent, applyAssetChanges, financialEventKey } from './assets-events.js?v=1.2.103';
-import { isMemoryHidden } from './journal.js?v=1.2.57';
+import { isMemoryHidden } from './journal.js?v=1.2.58';
 
 // Assessment values are never guessed or repaired. Only a redundant JSON
 // delimiter can be safely removed; all monetary and ownership validation still

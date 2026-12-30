@@ -14,8 +14,9 @@ const cancelled = () => Object.assign(new Error('聊天或 API 配置已变化�
 export async function captureHostRequest(context, prompt, contact, isCurrent = () => true, assembly = null) {
     const bus = context.eventSource, types = context.event_types ?? context.eventTypes ?? {};
     const names = ['GENERATION_STARTED', 'GENERATE_AFTER_DATA', 'CHAT_COMPLETION_SETTINGS_READY'];
+    const canRemove = typeof bus?.removeListener === 'function' || typeof bus?.off === 'function';
     if (context.mainApi !== 'openai' || typeof context.generateQuietPrompt !== 'function' ||
-        typeof bus?.on !== 'function' || typeof bus?.removeListener !== 'function' || names.some(n => !types[n])) throw unsupported();
+        typeof bus?.on !== 'function' || !canRemove || names.some(n => !types[n])) throw unsupported();
     if (!isCurrent()) throw cancelled();
     const marker = '\n<durian-request-' + crypto.randomUUID() + '/>';
     const handoff = Object.freeze({ durianPhoneTransportHandoff: true });
@@ -72,7 +73,7 @@ export async function captureHostRequest(context, prompt, contact, isCurrent = (
     } catch (error) {
         if (error !== handoff) throw error;
     } finally {
-        for (const [name,fn] of hooks) bus.removeListener(name,fn);
+        for (const [name,fn] of hooks) { if (typeof bus?.removeListener === 'function') bus.removeListener(name,fn); else bus?.off?.(name,fn); }
         for (const restore of guarded.reverse()) restore();
     }
     if (!isCurrent()) throw cancelled();

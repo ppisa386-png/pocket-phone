@@ -1,38 +1,41 @@
-import { createPresetAssembly } from './src/preset-assembly.js?v=1.2.93';
-import { createCalendar } from './src/calendar.js?v=1.2.103';
-import { createCalendarBridge } from './src/calendar-story.js?v=1.2.103';
-import { createDaily } from './src/daily.js?v=1.2.103';
-import { createWeather } from './src/weather.js?v=1.2.103';
-import { createDailyBridge } from './src/daily-story.js?v=1.2.103';
-import { createAssets } from './src/assets.js?v=1.2.103';
-import { createAssetBridge } from './src/assets-story.js?v=1.2.103';
-import { createOpinionBridge } from './src/x-opinion.js?v=1.2.61';
+import { createPresetAssembly } from './src/preset-assembly.js?v=1.2.104';
+import { createCalendar } from './src/calendar.js?v=1.2.104';
+import { createCalendarBridge } from './src/calendar-story.js?v=1.2.104';
+import { createDaily } from './src/daily.js?v=1.2.104';
+import { createWeather } from './src/weather.js?v=1.2.104';
+import { createDailyBridge } from './src/daily-story.js?v=1.2.104';
+import { createAssets } from './src/assets.js?v=1.2.104';
+import { createAssetBridge } from './src/assets-story.js?v=1.2.104';
+import { createOpinionBridge } from './src/x-opinion.js?v=1.2.104';
 import { createAmazon } from './src/amazon.js?v=1.2.103';
-import { createFood } from './src/food.js?v=1.2.103';
+import { createFood } from './src/food.js?v=1.2.104';
 import { createPaymentRequest } from './src/payment-request.js?v=1.2';
-import { createDeliveryBridge } from './src/delivery.js?v=1.2.103';
-import { createGenerationReader } from './src/host-state.js?v=1.2';
+import { createDeliveryBridge } from './src/delivery.js?v=1.2.104';
+import { createGenerationReader, resolveHostModuleUrls } from './src/host-state.js?v=1.2.104';
 import { createDiagnostics } from './src/diagnostics.js?v=1.2.66';
 import { createX } from './src/x.js?v=1.2.103';
 import { createChatApp } from './src/chat-apps.js?v=1.2.103';
 import { latestMemory } from './src/external-memory.js?v=1.2.53';
 import { createApiClient, createKeyStore } from './src/api.js?v=1.2.103';
-import { captureHostRequest } from './src/api-context.js?v=1.2.93';
-import { MODULE_KEY, VERSION } from './src/config.js?v=1.2.103';
-import { mountPhone } from './src/ui.js?v=1.2.103';
-import { createPhoneMemory, hostGenerationState } from './src/memory.js?v=1.2.103';
+import { captureHostRequest } from './src/api-context.js?v=1.2.104';
+import { MODULE_KEY, VERSION } from './src/config.js?v=1.2.104';
+import { mountPhone } from './src/ui.js?v=1.2.104';
+import { createPhoneMemory, hostGenerationState } from './src/memory.js?v=1.2.104';
 import { createPhoneService } from './src/phone.js?v=1.2.103';
 import { createContinuityBridge } from './src/continuity.js?v=1.2.103';
-import { normalizeSettings } from './src/config.js?v=1.2.103';
+import { normalizeSettings } from './src/config.js?v=1.2.104';
 
-import { createStoryPhoneBridge } from './src/story-phone.js?v=1.2.103';
+import { createStoryPhoneBridge } from './src/story-phone.js?v=1.2.104';
 
 const keyStore = createKeyStore();
 const diagnostics = createDiagnostics({version:VERSION,getSecrets:()=>keyStore.secrets()});
 // Capture only errors belonging to this extension, never unrelated host errors.
 const extensionUrl = new URL('.',import.meta.url).href;
-window.addEventListener('error',event=>{if(event.filename?.startsWith(extensionUrl))diagnostics.add(event.error||event.message,'脚本');});
-window.addEventListener('unhandledrejection',event=>{if(String(event.reason?.stack||'').includes(extensionUrl))diagnostics.add(event.reason,'异步任务');});
+const lifecycleAbort = new AbortController();
+if (typeof globalThis.window?.addEventListener === 'function') {
+    window.addEventListener('error', event => { if (event.filename?.startsWith(extensionUrl)) diagnostics.add(event.error || event.message, '脚本'); }, { signal: lifecycleAbort.signal });
+    window.addEventListener('unhandledrejection', event => { if (String(event.reason?.stack || '').includes(extensionUrl)) diagnostics.add(event.reason, '异步任务'); }, { signal: lifecycleAbort.signal });
+}
 
 let modelClient;
 let presetAssembly;
@@ -48,16 +51,33 @@ let dailyBridge;
 let calendarBridge;
 let extensionPanel;
 let observer;
+let readyUnsubscribe = null;
 let starting = false;
+
+async function importHostModule(relativePath) {
+    for (const href of resolveHostModuleUrls(import.meta.url, relativePath)) {
+        try { return await import(href); }
+        catch { /* Try the next candidate path. */ }
+    }
+    return null;
+}
 
 // Keep the settings panel available while the runtime is fully stopped.
 // Destroying services also invalidates pending writes and prompt hooks.
 function stopRuntime() {
+    observer?.disconnect(); observer = null;
     controller?.destroy(); controller = null;
     modelClient?.cancel(); modelClient = null;
     presetAssembly?.destroy(); presetAssembly = null;
     for (const service of [incomingWatcher, continuityBridge, deliveryBridge, opinionBridge, assetBridge, dailyBridge, calendarBridge, phoneService, memory]) service?.destroy();
     incomingWatcher = continuityBridge = deliveryBridge = opinionBridge = assetBridge = dailyBridge = calendarBridge = phoneService = memory = null;
+}
+
+export function teardown() {
+    readyUnsubscribe?.(); readyUnsubscribe = null;
+    stopRuntime();
+    extensionPanel?.remove(); extensionPanel = null;
+    lifecycleAbort.abort();
 }
 
 async function start() {
@@ -86,13 +106,9 @@ async function start() {
         const styles = await response.text() + '\n' + await enamelResponse.text() +
             '\n' + await foodResponse.text() + '\n' + await wechatResponse.text() +
             '\n' + await weatherStyleResponse.text() + '\n' + weatherFonts + '\n' + await dailyStyleResponse.text() + '\n' + (await calendarStyleResponse.text()).replaceAll('__CALENDAR_ASSET_BASE__/',new URL('./assets/calendar/',import.meta.url).href);
-        let hostModule=null;
-        try { hostModule=await import(new URL('../../../../script.js',import.meta.url).href); }
-        catch { /* Keep compatibility with hosts without public generation exports. */ }
-        const generationState=createGenerationReader(hostModule,()=>globalThis.SillyTavern.getContext(),hostGenerationState);
-        let completionModule = null;
-        try { completionModule = await import(new URL('../../../../scripts/openai.js', import.meta.url).href); }
-        catch { /* Reading may still work; filtering remains explicitly unavailable. */ }
+        const hostModule = await importHostModule('script.js');
+        const generationState = createGenerationReader(hostModule, () => globalThis.SillyTavern.getContext(), hostGenerationState);
+        const completionModule = await importHostModule('scripts/openai.js');
         function mountRuntime(showSettings = false) {
             presetAssembly = createPresetAssembly({
                 getContext: () => globalThis.SillyTavern.getContext(),
@@ -183,6 +199,8 @@ async function start() {
             if (extensionPanel?.isConnected) return true;
             const target = document.getElementById('extensions_settings2') || document.getElementById('extensions_settings');
             if (!target) return false;
+            // Remove any stale drawer left by a prior evaluation so IDs stay unique.
+            document.getElementById('personal-pocket-phone-extension-settings')?.remove();
             extensionPanel = document.createElement('div');
             extensionPanel.id = 'personal-pocket-phone-extension-settings';
             extensionPanel.className = 'extension_container';
@@ -201,12 +219,12 @@ async function start() {
             }
             const visibility = extensionPanel.querySelector('[data-pp-visibility]');
             const master = extensionPanel.querySelector('[data-pp-enabled]');
-            master.checked = controller.getSettings().enabled;
-            master.addEventListener('change', () => { if (!controller.setEnabled(master.checked)) master.checked = controller.getSettings().enabled; });
-            visibility.checked = controller.getSettings().launcherVisible;
-            visibility.addEventListener('change', () => controller.setLauncherVisible(visibility.checked));
-            extensionPanel.querySelector('[data-pp-open]').addEventListener('click', () => controller.openSettings());
-            extensionPanel.querySelector('[data-pp-reset]').addEventListener('click', () => controller.resetPosition());
+            master.checked = controller?.getSettings().enabled ?? true;
+            master.addEventListener('change', () => { if (!controller) return; if (!controller.setEnabled(master.checked)) master.checked = controller.getSettings().enabled; });
+            visibility.checked = controller?.getSettings().launcherVisible ?? true;
+            visibility.addEventListener('change', () => controller?.setLauncherVisible(visibility.checked));
+            extensionPanel.querySelector('[data-pp-open]').addEventListener('click', () => controller?.openSettings());
+            extensionPanel.querySelector('[data-pp-reset]').addEventListener('click', () => controller?.resetPosition());
             target.append(extensionPanel);
             return true;
         }
@@ -228,8 +246,27 @@ async function start() {
 
 function boot() {
     const context = globalThis.SillyTavern?.getContext?.();
-    if (context?.eventSource?.on && context?.event_types?.APP_READY) {
-        context.eventSource.on(context.event_types.APP_READY, start);
+    const bus = context?.eventSource;
+    const types = context?.event_types ?? context?.eventTypes ?? {};
+    const readyEvent = types.APP_READY;
+    if (readyEvent && (typeof bus?.once === 'function' || typeof bus?.on === 'function')) {
+        const onReady = () => {
+            readyUnsubscribe?.(); readyUnsubscribe = null;
+            start();
+        };
+        if (typeof bus.once === 'function') {
+            bus.once(readyEvent, onReady);
+            readyUnsubscribe = () => {
+                if (typeof bus.removeListener === 'function') bus.removeListener(readyEvent, onReady);
+                else bus.off?.(readyEvent, onReady);
+            };
+        } else {
+            bus.on(readyEvent, onReady);
+            readyUnsubscribe = () => {
+                if (typeof bus.removeListener === 'function') bus.removeListener(readyEvent, onReady);
+                else bus.off?.(readyEvent, onReady);
+            };
+        }
     } else {
         // Compatibility path for versions without APP_READY: the extension entry
         // is loaded after the public SillyTavern context becomes available.
@@ -237,6 +274,9 @@ function boot() {
     }
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
-else boot();
+if (typeof globalThis.jQuery === 'function') globalThis.jQuery(() => boot());
+else if (typeof globalThis.document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+    else boot();
+}
 

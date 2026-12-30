@@ -1,7 +1,7 @@
 import { walletCurrency, formatMoney, majorAmount } from './currency.js?v=1.2';
 import { needsOwnershipRecovery } from './assets-recovery.js?v=1.2.103';
 import { assetRows, cashBalance, reservedCash, recentCash } from './assets-core.js?v=1.2.103';
-import { dayDate } from './story-clock.js?v=1.2.103';
+import { dayDate } from './story-clock.js?v=1.2.104';
 import { icon } from './icons.js?v=1.2.57';
 const assetEscape = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 // 底部导航图标：与 icons.js 相同的线性风格（1.65 描边、圆角端点），本地定义避免动共享文件。
@@ -22,8 +22,8 @@ function editDialog(h, code) {
         '<label>购入价格<input data-asset-field="purchase" inputmode="decimal" placeholder="留空表示未知" value="' + moneyInput(h.purchaseMinor) + '"></label>' +
         '<label>当前估值<input data-asset-field="value" inputmode="decimal" placeholder="清空恢复自动估值" value="' + moneyInput(h.valueMinor) + '"></label>' +
         '<label>' + (h.category === 'investment' ? '权益说明' : '详细说明') + '<textarea data-asset-field="details" rows="3" maxlength="600">' + assetEscape(h.details || '') + '</textarea></label>' +
-        (h.category === 'investment' ? '<label>持有比例 %<input data-asset-field="sharePercent" inputmode="decimal" value="' + (h.rights?.sharePercent ?? '') + '"></label>' +
-        '<label>到期日期<input data-asset-field="expiresOn" type="date" value="' + (h.rights?.expiresOn ?? '') + '"></label>' : '') +
+        (h.category === 'investment' ? '<label>持有比例 %<input data-asset-field="sharePercent" inputmode="decimal" value="' + assetEscape(h.rights?.sharePercent ?? '') + '"></label>' +
+        '<label>到期日期<input data-asset-field="expiresOn" type="date" value="' + assetEscape(h.rights?.expiresOn ?? '') + '"></label>' : '') +
         '<p class="pp-asset-note">手动确认的估值不会被一键更新自动修改；清空当前估值将恢复自动估值。</p>' +
         '<footer><button type="button" data-asset-action="cancel-edit">取消</button><button type="button" class="pp-asset-edit-save" data-asset-action="save-edit">保存</button></footer></div></div>';
 }
@@ -73,7 +73,7 @@ export function createAssetPanel({ adapter, getView, redraw, notice }) {
         }
         return '<div class="pp-snap pp-assets"><div class="pp-asset-body" data-asset-page="' + tab + '"><header class="pp-asset-top"><div class="pp-asset-top-info"><b>财务概览</b><small>' + (wallet ? '已结算至 ' + dayDate(wallet.lastDay) : '点击一键更新，建立你的账本') + (pending ? ' · ' + pending + ' 笔待结算' : '') + '</small></div><button type="button" class="pp-asset-update" data-asset-action="update"' + (working || state.busy || locked ? ' disabled' : '') + '>一键更新</button></header>' +
             (wallet?.skippedUnverified ? '<p class="pp-asset-note">上次更新跳过 ' + wallet.skippedUnverified + ' 条无法核对正文依据的新增收支，未入账。</p>' : '') +
-            '<p class="pp-snap-status" role="status">' + assetEscape(working ? '正在更新…' : status || (locked ? '已更新' : '')) + '</p>' + (proposal?'<div class="pp-asset-convert"><p class="pp-asset-note">常住地区使用 '+proposal.switchTo+'。旧账仍为 '+proposal.switchFrom+'。请输入剧情换算比例：1 '+proposal.switchFrom+' 等于多少 '+proposal.switchTo+'？</p><input data-asset-rate type="text" inputmode="decimal" aria-label="换算比例"><button type="button" data-asset-action="convert">按此比例换算旧账</button></div>':'') + body +
+            '<p class="pp-snap-status" role="status">' + assetEscape(working ? '正在更新…' : status || (locked ? '已更新' : '')) + '</p>' + (proposal?'<div class="pp-asset-convert"><p class="pp-asset-note">常住地区使用 '+assetEscape(proposal.switchTo)+'。旧账仍为 '+assetEscape(proposal.switchFrom)+'。请输入剧情换算比例：1 '+assetEscape(proposal.switchFrom)+' 等于多少 '+assetEscape(proposal.switchTo)+'？</p><input data-asset-rate type="text" inputmode="decimal" aria-label="换算比例"><button type="button" data-asset-action="convert">按此比例换算旧账</button></div>':'') + body +
             '</div>' +
             '<nav class="pp-asset-tabs" aria-label="小榴莲分类">' + Object.entries(labels).map(([key, label]) => '<button type="button" data-asset-action="tab" data-asset-tab="' + key + '" aria-pressed="' + (tab === key) + '">' + tabIcon(key) + '<span>' + label + '</span></button>').join('') + '</nav>' + editMarkup + '</div>';
     }

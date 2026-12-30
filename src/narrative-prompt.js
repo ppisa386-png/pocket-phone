@@ -30,6 +30,6 @@ export function createNarrativePrompt({ getContext, key, depth = 0 }) {
                 return true;
             });
         },
-        destroy() { clear(); for (const [name, fn] of hooks) { if (bus.removeListener) bus.removeListener(name, fn); else bus.off?.(name, fn); } },
+        destroy() { clear(); for (const [name, fn] of hooks) { if (typeof bus?.removeListener === 'function') bus.removeListener(name, fn); else bus?.off?.(name, fn); } hooks.length = 0; },
     };
 }

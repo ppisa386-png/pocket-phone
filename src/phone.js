@@ -1,20 +1,20 @@
 import { COMMUNICATION_LANGUAGE_RULE, SOCIAL_LANGUAGE_RULE } from './communication-language.js?v=1.2.88';
 import { smsForAI, smsAIRecords, smsReplyClassification } from './sms-context.js?v=1.2.103';
 import { commExpired, commMeta, commReplyClassification, commClassificationPlan, commClassificationChanges } from './comm-context.js?v=1.2.103';
-import { exactStoryTime } from './story-clock.js?v=1.2.103';
-import { isMemoryHidden } from './journal.js?v=1.2.57';
+import { exactStoryTime } from './story-clock.js?v=1.2.104';
+import { isMemoryHidden } from './journal.js?v=1.2.58';
 import { CHINESE_NAME_RULE } from './names.js?v=1.2';
-import { phoneQuietOptions } from './api-context.js?v=1.2.92';
+import { phoneQuietOptions } from './api-context.js?v=1.2.104';
 import { wechatMomentsAccountPrompt } from './wechat-moments.js?v=1.2.103';
 import { contactSources, contactPrompt, validateContacts, establishedSources, establishedContactPrompt, validateEstablishedContacts } from './contacts.js?v=1.2.103';
 export { validateContacts } from './contacts.js?v=1.2.103';
 import { postMemoryPrompt, latestMemory, readXMemory, xMemoryPrompt, readActorMemory, actorMemoryPrompt } from './external-memory.js?v=1.2.53';
 import { eventKey, isBlocked, communicationEvent } from './contact-events.js?v=1.2';
-import { narrativeTurn } from './contact-policy.js?v=1.2.57';
+import { narrativeTurn } from './contact-policy.js?v=1.2.58';
 import { validateSMS, threadMessages, messageParticipants } from './messages.js?v=1.2';
 import { parseAppObject, MODEL_JSON_CONTRACT } from './model-json.js?v=1.2.79';
-import { TASK_SCHEMAS, commonTaskSchema, assertTaskResponse } from './task-contracts.js?v=1.2.103';
-import { resolveAppConnection, VERSION } from './config.js?v=1.2.103';
+import { TASK_SCHEMAS, commonTaskSchema, assertTaskResponse } from './task-contracts.js?v=1.2.104';
+import { resolveAppConnection, VERSION } from './config.js?v=1.2.104';
 
 
 // Phone and SMS share a queue and rollback tickets across both model transports.

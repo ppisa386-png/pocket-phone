@@ -1,7 +1,7 @@
-import { readStoryClock, dayDate } from './story-clock.js?v=1.2.103';
-import { JOURNAL_KEY, messageSignatures, revisionsFor, reconcileJournal, replayJournal, isMemoryHidden } from './journal.js?v=1.2.57';
-import { createNarrativePrompt } from './narrative-prompt.js?v=1.2.57';
-import { PROMPTS } from './config.js?v=1.2.103';
+import { readStoryClock, dayDate } from './story-clock.js?v=1.2.104';
+import { JOURNAL_KEY, messageSignatures, revisionsFor, reconcileJournal, replayJournal, isMemoryHidden } from './journal.js?v=1.2.58';
+import { createNarrativePrompt } from './narrative-prompt.js?v=1.2.104';
+import { PROMPTS } from './config.js?v=1.2.104';
 export const DELIVERY_KEY='durian_phone_delivery';
 const deliverySafe=value=>JSON.stringify(value).replace(/\{\{/g,'\\u007b\\u007b');
 const hourText=h=>Number.isFinite(h)?String(Math.floor(h)).padStart(2,'0')+':'+String(Math.round(h%1*60)).padStart(2,'0'):null;
@@ -79,7 +79,7 @@ export function createDeliveryBridge({getContext,getSettings,onError=()=>{}}){
     async function prepare(type='normal',_options,dryRun){
         if(dryRun)return;
         clear();if(!supported||disposed||['quiet','impersonate'].includes(type)||!appEnabled())return;
-        const token=generation,context=getContext(),metadata=context.chatMetadata,appState=JSON.stringify(getSettings().apps);
+        const token=generation,context=getContext(),metadata=context?.chatMetadata,appState=JSON.stringify(getSettings().apps);
         if(!metadata?.[JOURNAL_KEY]||!context.chat?.length)return;
         const chat=['swipe','regenerate'].includes(type)&&context.chat.at(-1)?.is_user===false?context.chat.slice(0,-1):context.chat;
         const signatures=messageSignatures(chat);
@@ -124,7 +124,7 @@ export function createDeliveryBridge({getContext,getSettings,onError=()=>{}}){
     }
     if(supported){
         clear();if(types.GENERATION_AFTER_COMMANDS){listen('GENERATION_STARTED',(_t,_o,dry)=>{if(!dry)clear();});listen('GENERATION_AFTER_COMMANDS',prepare);}else listen('GENERATION_STARTED',prepare);
-        for(const n of ['GENERATION_ENDED','GENERATION_STOPPED','CHAT_CHANGED','CHAT_LOADED','MESSAGE_EDITED','MESSAGE_DELETED','MESSAGE_SWIPED','GROUP_MEMBER_DRAFTED','GROUP_WRAPPER_FINISHED'])listen(n,clear);
+        for(const n of ['GENERATION_ENDED','GENERATION_STOPPED','CHAT_CHANGED','CHAT_LOADED','MESSAGE_EDITED','MESSAGE_UPDATED','MESSAGE_DELETED','MESSAGE_SWIPED','GROUP_MEMBER_DRAFTED','GROUP_WRAPPER_FINISHED'])listen(n,clear);
     }
-    return {supported,prepare,destroy(){clear();disposed=true;output.destroy();for(const[n,fn]of subscriptions)bus.removeListener?.(n,fn);}};
+    return {supported,prepare,destroy(){clear();disposed=true;output.destroy();for(const[n,fn]of subscriptions){if(typeof bus?.removeListener==='function')bus.removeListener(n,fn);else bus?.off?.(n,fn);}subscriptions.length=0;}};
 }

@@ -1,12 +1,12 @@
-import { TASK_SCHEMAS, modelProtocolError } from './task-contracts.js?v=1.2.103';
+import { TASK_SCHEMAS, modelProtocolError } from './task-contracts.js?v=1.2.104';
 import {privilegeLevel,privilegeRows,privilegeChanges,privilegeContract} from './x-privilege.js?v=1.2.103';
 import {pageEdits,objectEdits} from './x-edit.js?v=1.2';
 import {refreshFloor,settleInfluence,REACH_CONTEXT} from './x-influence.js?v=1.2.103';
 import {X_FLOOR_LEDGER,X_FLOOR_VERSION,coveredFloors,pendingFloorBatch,coverThrough,floorAudienceChanges,strongReachFloors,requireReachResolution} from './x-floor.js?v=1.2.72';
 import {readXMemory} from './external-memory.js?v=1.2.53';
 import {dmDealTask,dealDecision,businessLateReplyOutcome,isLateBusinessReply} from './x-business.js?v=1.2.103';
-import {JOURNAL_KEY} from './journal.js?v=1.2.57';
-import {readStoryClock,exactStoryTime} from './story-clock.js?v=1.2.103';
+import {JOURNAL_KEY} from './journal.js?v=1.2.58';
+import {readStoryClock,exactStoryTime} from './story-clock.js?v=1.2.104';
 import { X_TRENDS_RULES, X_TRENDS_OUTPUT, validateTrends } from './x-trends.js?v=1.2';
 import { publicationScenePrompt } from './social-context.js?v=1.2';
 import { xCommentKey, xComments, X_COMMENT_LIMIT, xUserReplyContext } from './x-comments.js?v=1.2.66';

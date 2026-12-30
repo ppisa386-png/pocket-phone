@@ -7,7 +7,11 @@ function interactive(node) {
     return !!(node?.closest?.('button, a, input, textarea, select, label, [contenteditable="true"]'));
 }
 
-export function createPressMenu({ shadow, root, phone, getActions }) {
+function escapeAttr(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+}
+
+export function createPressMenu({ shadow, root, phone, getActions, signal }) {
     let bubble = null;
     let menuState = null;
     let activeTarget = null;
@@ -75,8 +79,8 @@ export function createPressMenu({ shadow, root, phone, getActions }) {
         node.setAttribute('aria-label', '内容操作');
         node.innerHTML = '<div class="pp-press-actions">' + actions.map((action, index) =>
             '<button type="button" role="menuitem" class="pp-press-action" data-press-index="' + index + '"' +
-            ' data-kind="' + action.icon + '" aria-label="' + String(action.label).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]) + '"' +
-            ' title="' + String(action.label).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]) + '"' +
+            ' data-kind="' + escapeAttr(action.icon) + '" aria-label="' + escapeAttr(action.label) + '"' +
+            ' title="' + escapeAttr(action.label) + '"' +
             (action.danger ? ' data-danger="true"' : '') + (action.active ? ' data-active="true"' : '') +
             (action.disabled ? ' disabled aria-disabled="true"' : '') + '>' + icon(action.icon) + '</button>').join('') +
             '</div><span class="pp-press-tail" aria-hidden="true"></span>';
@@ -155,17 +159,35 @@ export function createPressMenu({ shadow, root, phone, getActions }) {
         event.stopImmediatePropagation();
     }
 
-    shadow.addEventListener('pointerdown', onPointerDown, true);
-    shadow.addEventListener('pointermove', onPointerMove, true);
-    shadow.addEventListener('pointerup', clearPress, true);
-    shadow.addEventListener('pointercancel', clearPress, true);
-    shadow.addEventListener('contextmenu', onContextMenu, true);
-    shadow.addEventListener('keydown', onKeyDown, true);
-    shadow.addEventListener('click', onClickCapture, true);
-    shadow.addEventListener('scroll', () => close(true), true);
+    const onScroll = () => close(true);
+    const listenerOptions = signal ? { capture: true, signal } : true;
+    shadow.addEventListener('pointerdown', onPointerDown, listenerOptions);
+    shadow.addEventListener('pointermove', onPointerMove, listenerOptions);
+    shadow.addEventListener('pointerup', clearPress, listenerOptions);
+    shadow.addEventListener('pointercancel', clearPress, listenerOptions);
+    shadow.addEventListener('contextmenu', onContextMenu, listenerOptions);
+    shadow.addEventListener('keydown', onKeyDown, listenerOptions);
+    shadow.addEventListener('click', onClickCapture, listenerOptions);
+    shadow.addEventListener('scroll', onScroll, listenerOptions);
+    if (signal) signal.addEventListener('abort', () => close(true), { once: true });
+
+    function destroy() {
+        close(true);
+        if (!signal) {
+            shadow.removeEventListener('pointerdown', onPointerDown, true);
+            shadow.removeEventListener('pointermove', onPointerMove, true);
+            shadow.removeEventListener('pointerup', clearPress, true);
+            shadow.removeEventListener('pointercancel', clearPress, true);
+            shadow.removeEventListener('contextmenu', onContextMenu, true);
+            shadow.removeEventListener('keydown', onKeyDown, true);
+            shadow.removeEventListener('click', onClickCapture, true);
+            shadow.removeEventListener('scroll', onScroll, true);
+        }
+    }
 
     return {
         close,
+        destroy,
         get isOpen() { return !!bubble; },
         get target() { return activeTarget; },
     };

@@ -1,8 +1,8 @@
-import { TASK_SCHEMAS } from './task-contracts.js?v=1.2.103';
+import { TASK_SCHEMAS } from './task-contracts.js?v=1.2.104';
 import { walletCurrency, validCurrency } from './currency.js?v=1.2';
 import { requireCash, moneyMinor, cashRecord, assetSet } from './assets-core.js?v=1.2.103';
-import { readStoryClock } from './story-clock.js?v=1.2.103';
-import { sameWeatherCity } from './weather-model.js?v=1.2.103';
+import { readStoryClock } from './story-clock.js?v=1.2.104';
+import { sameWeatherCity } from './weather-model.js?v=1.2.104';
 const foodText=(s,n=200)=>typeof s==='string'?s.trim().slice(0,n):'';
 const GEO_BRANCH_SUFFIX=/^(.+?)\s*[（(]\s*([^（）()]{1,50}店)\s*[）)]$/u;
 const NON_GEO_BRANCH=/^(?:总店|旗舰店|直营店|官方店|专卖店|自营店|体验店|品牌店|网店|本店|老店)$/u;

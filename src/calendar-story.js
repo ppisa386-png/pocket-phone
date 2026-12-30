@@ -1,7 +1,7 @@
-import { JOURNAL_KEY, messageSignatures, revisionsFor, reconcileJournal, replayJournal, isMemoryHidden } from './journal.js?v=1.2.57';
-import { createNarrativePrompt } from './narrative-prompt.js?v=1.2.57';
-import { readStoryClock } from './story-clock.js?v=1.2.103';
-import { calendarDue, calendarPrompt, calendarSet } from './calendar-core.js?v=1.2.103';
+import { JOURNAL_KEY, messageSignatures, revisionsFor, reconcileJournal, replayJournal, isMemoryHidden } from './journal.js?v=1.2.58';
+import { createNarrativePrompt } from './narrative-prompt.js?v=1.2.104';
+import { readStoryClock } from './story-clock.js?v=1.2.104';
+import { calendarDue, calendarPrompt, calendarSet } from './calendar-core.js?v=1.2.104';
 
 export const CALENDAR_KEY = 'durian_phone_calendar';
 export function createCalendarBridge({ getContext, getSettings, memory, onError = () => {} }) {
@@ -14,9 +14,9 @@ export function createCalendarBridge({ getContext, getSettings, memory, onError 
         if (dry) return;
         clear();
         if (disposed || ['quiet', 'impersonate'].includes(type) || !getSettings().apps.calendar) return;
-        const context = getContext(), metadata = context.chatMetadata, original = messageSignatures(context.chat || []);
+        const context = getContext(), metadata = context?.chatMetadata, original = messageSignatures(context?.chat || []);
         if (!metadata || !original.length) return;
-        const chat = ['swipe', 'regenerate'].includes(type) && !context.chat.at(-1).is_user ? context.chat.slice(0, -1) : context.chat;
+        const chat = ['swipe', 'regenerate'].includes(type) && !context.chat.at(-1)?.is_user ? context.chat.slice(0, -1) : context.chat;
         const signatures = messageSignatures(chat), turn = token;
         const current = () => !disposed && token === turn && getSettings().apps.calendar && getContext().chatMetadata === metadata &&
             JSON.stringify(messageSignatures(getContext().chat || []).slice(0, signatures.length)) === JSON.stringify(signatures);
@@ -60,7 +60,7 @@ export function createCalendarBridge({ getContext, getSettings, memory, onError 
             listen('GENERATION_AFTER_COMMANDS', prepare);
         } else listen('GENERATION_STARTED', prepare);
         listen('GENERATION_ENDED', finish);
-        for (const name of ['GENERATION_STOPPED', 'CHAT_CHANGED', 'CHAT_LOADED', 'MESSAGE_DELETED', 'MESSAGE_EDITED', 'MESSAGE_SWIPED', 'GROUP_WRAPPER_FINISHED']) listen(name, clear);
+        for (const name of ['GENERATION_STOPPED', 'CHAT_CHANGED', 'CHAT_LOADED', 'MESSAGE_DELETED', 'MESSAGE_EDITED', 'MESSAGE_UPDATED', 'MESSAGE_SWIPED', 'GROUP_MEMBER_DRAFTED', 'GROUP_WRAPPER_FINISHED']) listen(name, clear);
     }
-    return { prepare, finish, destroy() { clear(); disposed = true; output.destroy(); for (const [name, fn] of hooks) bus.removeListener?.(name, fn); } };
+    return { prepare, finish, destroy() { clear(); disposed = true; output.destroy(); for (const [name, fn] of hooks) { if (typeof bus?.removeListener === 'function') bus.removeListener(name, fn); else bus?.off?.(name, fn); } hooks.length = 0; } };
 }

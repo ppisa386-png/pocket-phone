@@ -1,5 +1,5 @@
-import { readStoryClock, dayDate, dateDay } from './story-clock.js?v=1.2.103';
-import { calendarMonth, calendarOccurrences, calendarPersonal, calendarRegionKey, calendarCurrentCity } from './calendar-core.js?v=1.2.103';
+import { readStoryClock, dayDate, dateDay } from './story-clock.js?v=1.2.104';
+import { calendarMonth, calendarOccurrences, calendarPersonal, calendarRegionKey, calendarCurrentCity } from './calendar-core.js?v=1.2.104';
 import { icon } from './icons.js?v=1.2.57';
 
 const calendarEscape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

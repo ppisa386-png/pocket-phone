@@ -3,12 +3,12 @@ import {privilegeRows} from './x-privilege.js?v=1.2.103';
 import { reservedCash } from './assets-core.js?v=1.2.103';
 import { migrateDailyArchives } from './daily-archive.js?v=1.2.57';
 import { syncCommContext, COMM_RECORD_COLLECTIONS } from './comm-context.js?v=1.2.103';
-import { exactStoryTime,readStoryClock } from './story-clock.js?v=1.2.103';
-import { importStoryAssets } from './assets-story.js?v=1.2.103';
-import { importStorySquare } from './x-opinion.js?v=1.2.57';
-import { importStoryPhone } from './story-phone.js?v=1.2.103';
+import { exactStoryTime,readStoryClock } from './story-clock.js?v=1.2.104';
+import { importStoryAssets } from './assets-story.js?v=1.2.104';
+import { importStorySquare } from './x-opinion.js?v=1.2.104';
+import { importStoryPhone } from './story-phone.js?v=1.2.104';
 import { importStoryWechatMoments } from './wechat-moments-story.js?v=1.2.103';
-import { JOURNAL_KEY, messageSignatures, revisionsFor, reconcileJournal, appendChange, replayJournal, eraseMessageFromJournal, eraseRecordFromJournal, isMemoryHidden } from './journal.js?v=1.2.57';
+import { JOURNAL_KEY, messageSignatures, revisionsFor, reconcileJournal, appendChange, replayJournal, eraseMessageFromJournal, eraseRecordFromJournal, isMemoryHidden } from './journal.js?v=1.2.58';
 
 const EVENTS = ['CHAT_CHANGED', 'CHAT_LOADED', 'CHAT_RENAMED', 'MESSAGE_SENT', 'MESSAGE_RECEIVED',
     'MESSAGE_EDITED', 'MESSAGE_UPDATED', 'MESSAGE_DELETED', 'MESSAGE_SWIPED', 'MESSAGE_SWIPE_DELETED',

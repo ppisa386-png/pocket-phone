@@ -1,5 +1,5 @@
-import { APPS, resolveAppConnection } from './config.js?v=1.2.103';
-import { presetRule, presetRowSelected } from './preset-assembly.js?v=1.2.93';
+import { APPS, resolveAppConnection } from './config.js?v=1.2.104';
+import { presetRule, presetRowSelected } from './preset-assembly.js?v=1.2.104';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
 
 export function createPresetAssemblyPanel({ adapter, getSettings, persist, redraw, active }) {

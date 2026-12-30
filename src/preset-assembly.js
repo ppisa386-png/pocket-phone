@@ -125,8 +125,9 @@ export function createPresetAssembly({ getContext, getSettings, getHost = () => 
     const diagnostics = new Map();
     let revision = 0, switching = false, disposed = false;
     const hooks = [], context = getContext(), bus = context?.eventSource, types = context?.event_types ?? context?.eventTypes ?? {};
+    const canRemove = typeof bus?.removeListener === 'function' || typeof bus?.off === 'function';
     const watch = (name, handler) => {
-        if (types[name] && typeof bus?.on === 'function' && typeof bus?.removeListener === 'function') {
+        if (types[name] && typeof bus?.on === 'function' && canRemove) {
             bus.on(types[name], handler); hooks.push([types[name], handler]);
         }
     };
@@ -144,7 +145,7 @@ export function createPresetAssembly({ getContext, getSettings, getHost = () => 
     return {
         read,
         diagnostic: app => diagnostics.has(app) ? structuredClone(diagnostics.get(app)) : null,
-        destroy() { disposed = true; for (const [name, handler] of hooks) bus.removeListener(name, handler); diagnostics.clear(); },
+        destroy() { disposed = true; for (const [name, handler] of hooks) { if (typeof bus?.removeListener === 'function') bus.removeListener(name, handler); else bus?.off?.(name, handler); } hooks.length = 0; diagnostics.clear(); },
         plan(app) {
             let snapshot;
             try { snapshot = read(); }

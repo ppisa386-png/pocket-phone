@@ -1,11 +1,11 @@
 import { createPresetAssemblyPanel } from './preset-assembly-view.js?v=1.2.103';
-import { createCalendarPanel } from './calendar-view.js?v=1.2.103';
+import { createCalendarPanel } from './calendar-view.js?v=1.2.104';
 import {paperDraft} from './daily-core.js?v=1.2.103';
 import { bindInputViewport } from './input-viewport.js?v=1.2';
 import { createDailyPanel } from './daily-view.js?v=1.2.103';
-import { createWeatherPanel, nextThemeChange } from './weather-view.js?v=1.2.103';
-import { storyTime, displayStoryDate } from './story-clock.js?v=1.2.103';
-import { createAssetPanel } from './assets-view.js?v=1.2.103';
+import { createWeatherPanel, nextThemeChange } from './weather-view.js?v=1.2.104';
+import { storyTime, displayStoryDate } from './story-clock.js?v=1.2.104';
+import { createAssetPanel } from './assets-view.js?v=1.2.104';
 import { createAmazonPanel } from './amazon-view.js?v=1.2.103';
 import { createFoodPanel } from './food-view.js?v=1.2.103';
 import { bindComposerKeys } from './composer.js?v=1.2';
@@ -13,12 +13,12 @@ import { createXPanel } from './x-view.js?v=1.2.103';
 import { xUnread } from './x.js?v=1.2.103';
 import { createChatPanel } from './chat-view.js?v=1.2.103';
 import { chatUnread } from './chat-apps.js?v=1.2.103';
-import { createSnapPanel } from './snapchat-view.js?v=1.2.103';
+import { createSnapPanel } from './snapchat-view.js?v=1.2.104';
 import { snapUnread } from './snapchat.js?v=1.2.103';
 import { createApiPanel } from './api-view.js?v=1.2.103';
 import { isBlocked } from './contact-events.js?v=1.2';
-import { createPressMenu } from './press-menu.js?v=1.2.57';
-import { APPS, PROMPTS, VERSION, LAUNCHER_SIZE, normalizeSettings, clampPosition, appearanceSettingsPatch } from './config.js?v=1.2.103';
+import { createPressMenu } from './press-menu.js?v=1.2.104';
+import { APPS, PROMPTS, VERSION, LAUNCHER_SIZE, normalizeSettings, clampPosition, appearanceSettingsPatch } from './config.js?v=1.2.104';
 import { icon } from './icons.js?v=1.2.57';
 import { enamelIcon, enamelLauncherArt, enamelParticles } from './enamel-icons.js?v=1.2.57';
 import { renderMessagesScreen } from './messages-view.js?v=1.2.103';
@@ -286,7 +286,7 @@ export function mountPhone({ adapter, styles, container = document.body }) {
         if(String(kind).startsWith('x-'))return xPanel.press(target);
         return [];
     }
-    const pressMenu=createPressMenu({shadow,root:layer,phone,getActions:pressActions});
+    const pressMenu=createPressMenu({shadow,root:layer,phone,getActions:pressActions,signal:lifetime.signal});
     const assetPanel=createAssetPanel({adapter,getView:()=>viewFor('assets'),redraw:()=>{if(!destroyed&&opened&&route==='app:assets')renderAssets();},notice});
     function renderAssets(){pressMenu.close(true);
         const old=content.querySelector('.pp-asset-body'), scroll=old?.scrollTop||0, page=old?.dataset.assetPage;
@@ -1055,6 +1055,7 @@ export function mountPhone({ adapter, styles, container = document.body }) {
         destroy() {
             destroyed = true;
             clearWeatherThemeTimer();
+            pressMenu.destroy();
             apiPanel.destroy();
             assemblyPanel.destroy();
             lifetime.abort();

@@ -1,5 +1,5 @@
-import { TASK_SCHEMAS } from './task-contracts.js?v=1.2.103';
-import { readStoryClock } from './story-clock.js?v=1.2.103';
+import { TASK_SCHEMAS } from './task-contracts.js?v=1.2.104';
+import { readStoryClock } from './story-clock.js?v=1.2.104';
 import { parseAppObject } from './model-json.js?v=1.2.79';
 
 const MAX_POSTS = 5;

@@ -1,8 +1,8 @@
 // Only public, addressable sources get an impact. A later development has to
 // identify a different public record or an evidenced narrative floor.
-import {dateDay,readStoryClock} from './story-clock.js?v=1.2.103';
-import {effectiveReply} from './contact-policy.js?v=1.2.57';
-import {xComments} from './x-comments.js?v=1.2.55';
+import {dateDay,readStoryClock} from './story-clock.js?v=1.2.104';
+import {effectiveReply} from './contact-policy.js?v=1.2.58';
+import {xComments} from './x-comments.js?v=1.2.66';
 import {xAudience} from './x-audience.js?v=1.2';
 
 export const refreshFloor=chat=>chat.findLastIndex(effectiveReply);

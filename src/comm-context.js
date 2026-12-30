@@ -4,8 +4,8 @@
 // where the record first appeared, expiry, shown/unshown state and the phone
 // read state for incoming WhatsApp/WeChat/X private messages. Message read state is
 // mirrored from the owning app record; the app record remains authoritative.
-import { dateDay, exactStoryTime } from './story-clock.js?v=1.2.103';
-import { appendChange, replayJournal } from './journal.js?v=1.2.57';
+import { dateDay, exactStoryTime } from './story-clock.js?v=1.2.104';
+import { appendChange, replayJournal } from './journal.js?v=1.2.58';
 import { xFeedArea } from './x-feed.js?v=1.2';
 
 export const COMM_PLATFORMS = ['sms', 'call', 'whatsapp', 'wechat', 'snapchat', 'x'];
